@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnMate – Agentic AI for Personalized Course Pathways</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SIDEBAR NAV
+══════════════════════════════════════════════════════════════ -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">🎓</div>
+    <div class="brand-text">
+      <span class="brand-name">LearnMate</span>
+      <span class="brand-sub">Agentic AI</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-item" data-page="profile" onclick="navigate('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">My Profile</span>
+    </a>
+    <a class="nav-item" data-page="assessment" onclick="navigate('assessment')">
+      <span class="nav-icon">🧠</span>
+      <span class="nav-label">Skill Assessment</span>
+    </a>
+    <a class="nav-item" data-page="roadmap" onclick="navigate('roadmap')">
+      <span class="nav-icon">🗺️</span>
+      <span class="nav-label">Learning Roadmap</span>
+    </a>
+    <a class="nav-item" data-page="courses" onclick="navigate('courses')">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Course Recommendations</span>
+    </a>
+    <a class="nav-item" data-page="progress" onclick="navigate('progress')">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">Progress Tracking</span>
+    </a>
+    <a class="nav-item" data-page="coach" onclick="navigate('coach')">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">AI Learning Coach</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="ai-status-badge" class="ai-badge">
+      <span class="ai-dot"></span>
+      <span id="ai-status-text">Checking...</span>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile header -->
+<header class="mobile-header">
+  <button class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu">☰</button>
+  <span class="mobile-brand">🎓 LearnMate</span>
+  <div id="mobile-ai-dot" class="mobile-ai-dot"></div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════════ -->
+<main class="main-content" id="main-content">
+
+  <!-- ── DASHBOARD PAGE ─────────────────────────────────────────────────── -->
+  <section class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">🏠 Dashboard</h1>
+        <p class="page-subtitle" id="dash-welcome">Welcome back to your learning journey!</p>
+      </div>
+      <div id="dash-ai-badge"></div>
+    </div>
+
+    <!-- No Profile State -->
+    <div id="dashboard-no-profile" class="empty-state" style="display:none">
+      <div class="empty-icon">🚀</div>
+      <h2>Welcome to LearnMate!</h2>
+      <p>Your AI-powered learning coach. Start by creating your student profile to get a personalized learning roadmap, skill assessment, and course recommendations.</p>
+      <button class="btn btn-primary btn-lg" onclick="navigate('profile')">
+        ✨ Create My Learning Profile
+      </button>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboard-content">
+      <!-- Stats Row -->
+      <div class="stats-grid" id="dash-stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-body">
+            <div class="stat-value" id="dash-progress-pct">0%</div>
+            <div class="stat-label">Overall Progress</div>
+          </div>
+          <div class="stat-progress-ring" id="dash-progress-ring"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-body">
+            <div class="stat-value" id="dash-completed">0</div>
+            <div class="stat-label">Tasks Completed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-body">
+            <div class="stat-value" id="dash-streak">0</div>
+            <div class="stat-label">Day Streak</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-body">
+            <div class="stat-value" id="dash-level">—</div>
+            <div class="stat-label">Current Level</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Student Summary Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3>👤 Student Summary</h3>
+          </div>
+          <div class="card-body" id="dash-student-summary">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- Next Actions Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3>🎯 Recommended Next Actions</h3>
+          </div>
+          <div class="card-body" id="dash-next-actions">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- Progress Bar Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📊 Learning Progress</h3>
+            <button class="btn btn-sm btn-ghost" onclick="navigate('progress')">View Details →</button>
+          </div>
+          <div class="card-body" id="dash-progress-detail">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3>⚡ Recent Activity</h3>
+          </div>
+          <div class="card-body" id="dash-activity">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROFILE PAGE ───────────────────────────────────────────────────── -->
+  <section class="page" id="page-profile">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">👤 Student Profile</h1>
+        <p class="page-subtitle">Tell LearnMate about yourself to get a personalized learning experience</p>
+      </div>
+    </div>
+
+    <div class="card card-wide">
+      <div class="card-header">
+        <h3>✏️ Your Learning Profile</h3>
+        <div id="profile-ai-badge"></div>
+      </div>
+      <div class="card-body">
+        <form id="profile-form" onsubmit="submitProfile(event)" novalidate>
+
+          <div class="form-section">
+            <h4 class="form-section-title">👤 Personal Information</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-name">Full Name *</label>
+                <input type="text" id="f-name" name="name" placeholder="e.g. Priya Sharma" required />
+                <span class="field-error" id="err-name"></span>
+              </div>
+              <div class="form-group">
+                <label for="f-email">Email Address *</label>
+                <input type="email" id="f-email" name="email" placeholder="e.g. priya@example.com" required />
+                <span class="field-error" id="err-email"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-edu">Education Level *</label>
+                <select id="f-edu" name="education_level" required>
+                  <option value="">Select level...</option>
+                  <option value="high_school">High School</option>
+                  <option value="undergraduate">Undergraduate (B.Tech / B.Sc)</option>
+                  <option value="graduate">Graduate (M.Tech / M.Sc / MBA)</option>
+                  <option value="postgraduate">Post Graduate / PhD</option>
+                  <option value="professional">Working Professional</option>
+                  <option value="self_learner">Self Learner</option>
+                </select>
+                <span class="field-error" id="err-edu"></span>
+              </div>
+              <div class="form-group">
+                <label for="f-branch">Branch / Department</label>
+                <input type="text" id="f-branch" name="branch" placeholder="e.g. Computer Science, ECE, MBA" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title">🎯 Career Goals</h4>
+            <div class="form-row">
+              <div class="form-group form-group-full">
+                <label for="f-goal">Career Goal *</label>
+                <input type="text" id="f-goal" name="career_goal"
+                       placeholder="e.g. Data Scientist, Full Stack Web Developer, ML Engineer, Cloud DevOps Engineer" required />
+                <span class="field-hint">Be specific — the more detail you give, the more personalized your roadmap will be.</span>
+                <span class="field-error" id="err-goal"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title">🛠️ Current Skills</h4>
+            <div class="form-group">
+              <label for="f-skills">Your Existing Skills (comma-separated)</label>
+              <input type="text" id="f-skills" name="skills_raw"
+                     placeholder="e.g. Python, HTML, CSS, SQL, Excel, Git" />
+              <span class="field-hint">List all technical and soft skills you currently have. Leave blank if you're just starting out.</span>
+            </div>
+            <div class="skill-tags-preview" id="skill-tags-preview"></div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title">💡 Interests & Learning Preferences</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-interests">Areas of Interest (comma-separated)</label>
+                <input type="text" id="f-interests" name="interests_raw"
+                       placeholder="e.g. Machine Learning, Web Development, Robotics, Gaming" />
+              </div>
+              <div class="form-group">
+                <label for="f-style">Preferred Learning Style</label>
+                <select id="f-style" name="learning_style">
+                  <option value="mixed">Mixed (combination of all)</option>
+                  <option value="visual">Visual (diagrams, charts, videos)</option>
+                  <option value="reading">Reading (books, articles, docs)</option>
+                  <option value="hands_on">Hands-on (projects, coding)</option>
+                  <option value="video">Video lectures (courses, YouTube)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-hours">Daily Available Study Time</label>
+              <div class="hours-slider-wrapper">
+                <input type="range" id="f-hours" name="daily_study_hours"
+                       min="0.5" max="8" step="0.5" value="1.5"
+                       oninput="updateHoursLabel(this.value)" />
+                <span class="hours-label" id="hours-label">1.5 hours/day</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="profile-submit-btn">
+              <span class="btn-text">🚀 Generate My Personalized Roadmap</span>
+              <span class="btn-loader" style="display:none">⏳ Generating with AI agents...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Pipeline Status (shown during processing) -->
+    <div id="pipeline-status" class="pipeline-status" style="display:none">
+      <h3>🤖 AI Agents Working...</h3>
+      <div id="pipeline-steps"></div>
+    </div>
+  </section>
+
+  <!-- ── ASSESSMENT PAGE ────────────────────────────────────────────────── -->
+  <section class="page" id="page-assessment">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">🧠 AI Skill Assessment</h1>
+        <p class="page-subtitle">Your personalized skill analysis and improvement roadmap</p>
+      </div>
+      <button class="btn btn-secondary" id="refresh-assessment-btn" onclick="refreshAssessment()">
+        🔄 Refresh Assessment
+      </button>
+    </div>
+
+    <div id="assessment-loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Analyzing your skills...</p>
+    </div>
+
+    <div id="assessment-content" style="display:none">
+      <!-- Level Banner -->
+      <div class="level-banner" id="assessment-level-banner">
+        <div class="level-info">
+          <div class="level-label" id="assessment-level-label">🌱 Beginner</div>
+          <div class="level-desc" id="assessment-level-desc">Loading description...</div>
+        </div>
+        <div class="level-meta">
+          <div class="readiness-circle">
+            <svg viewBox="0 0 36 36" class="circular-chart">
+              <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path class="circle" id="readiness-circle" stroke-dasharray="0, 100"
+                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <text x="18" y="20.35" class="percentage" id="readiness-pct">0%</text>
+            </svg>
+            <div class="readiness-label">Readiness</div>
+          </div>
+          <div class="time-to-goal">
+            <div class="ttg-value" id="assessment-ttg">—</div>
+            <div class="ttg-label">Estimated to Goal</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="assessment-grid">
+        <!-- Strengths Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3>💪 Your Strengths</h3>
+          </div>
+          <div class="card-body" id="assessment-strengths"></div>
+        </div>
+
+        <!-- Skill Gaps Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3>🎯 Skill Gaps to Address</h3>
+          </div>
+          <div class="card-body" id="assessment-gaps"></div>
+        </div>
+
+        <!-- Improvement Suggestions -->
+        <div class="card card-full">
+          <div class="card-header">
+            <h3>💡 Improvement Suggestions</h3>
+          </div>
+          <div class="card-body" id="assessment-suggestions"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="assessment-empty" style="display:none" class="empty-state">
+      <div class="empty-icon">🧠</div>
+      <h2>No Assessment Yet</h2>
+      <p>Complete your student profile to get a detailed AI-powered skill assessment.</p>
+      <button class="btn btn-primary" onclick="navigate('profile')">Create Profile →</button>
+    </div>
+  </section>
+
+  <!-- ── ROADMAP PAGE ───────────────────────────────────────────────────── -->
+  <section class="page" id="page-roadmap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">🗺️ Personalized Learning Roadmap</h1>
+        <p class="page-subtitle" id="roadmap-subtitle">Your AI-generated step-by-step learning journey</p>
+      </div>
+      <div class="page-header-actions">
+        <span id="roadmap-ai-badge"></span>
+        <span id="roadmap-progress-badge" class="progress-badge"></span>
+      </div>
+    </div>
+
+    <div id="roadmap-loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading your roadmap...</p>
+    </div>
+
+    <div id="roadmap-content" style="display:none">
+      <!-- Roadmap Header -->
+      <div class="roadmap-header-card card" id="roadmap-header-card"></div>
+
+      <!-- Phase List -->
+      <div id="roadmap-phases"></div>
+    </div>
+
+    <div id="roadmap-empty" style="display:none" class="empty-state">
+      <div class="empty-icon">🗺️</div>
+      <h2>No Roadmap Yet</h2>
+      <p>Complete your profile to generate a personalized learning roadmap crafted just for you.</p>
+      <button class="btn btn-primary" onclick="navigate('profile')">Create Profile →</button>
+    </div>
+  </section>
+
+  <!-- ── COURSES PAGE ───────────────────────────────────────────────────── -->
+  <section class="page" id="page-courses">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">📚 Course Recommendations</h1>
+        <p class="page-subtitle">Curated courses matched to your goals and skill gaps</p>
+      </div>
+      <span id="courses-ai-badge"></span>
+    </div>
+
+    <div id="courses-loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading recommendations...</p>
+    </div>
+
+    <div id="courses-grid" class="courses-grid" style="display:none"></div>
+
+    <div id="courses-empty" style="display:none" class="empty-state">
+      <div class="empty-icon">📚</div>
+      <h2>No Recommendations Yet</h2>
+      <p>Complete your profile to get AI-curated course recommendations.</p>
+      <button class="btn btn-primary" onclick="navigate('profile')">Create Profile →</button>
+    </div>
+  </section>
+
+  <!-- ── PROGRESS PAGE ─────────────────────────────────────────────────── -->
+  <section class="page" id="page-progress">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">📈 Progress Tracking</h1>
+        <p class="page-subtitle">Track your learning milestones and celebrate your growth</p>
+      </div>
+    </div>
+
+    <div id="progress-loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Calculating your progress...</p>
+    </div>
+
+    <div id="progress-content" style="display:none">
+      <!-- Overall Progress -->
+      <div class="progress-hero card">
+        <div class="progress-hero-info">
+          <h2 id="prog-title">Overall Progress</h2>
+          <div class="big-percentage" id="prog-pct-big">0%</div>
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="progress-counts">
+            <span id="prog-completed-count">0</span> completed •
+            <span id="prog-pending-count">0</span> remaining
+          </div>
+        </div>
+        <div class="progress-hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="prog-streak">0</div>
+            <div class="hero-stat-label">🔥 Day Streak</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="prog-topics">0</div>
+            <div class="hero-stat-label">📖 Topics Done</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="prog-projects">0</div>
+            <div class="hero-stat-label">🏗️ Projects Done</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Progress -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 Progress by Phase</h3>
+        </div>
+        <div class="card-body" id="prog-phases"></div>
+      </div>
+
+      <!-- Weekly Activity -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📅 Weekly Activity</h3>
+        </div>
+        <div class="card-body">
+          <div class="weekly-chart" id="weekly-chart"></div>
+        </div>
+      </div>
+
+      <!-- Skills Improved -->
+      <div class="card">
+        <div class="card-header">
+          <h3>⚡ Skills Being Developed</h3>
+        </div>
+        <div class="card-body" id="prog-skills"></div>
+      </div>
+    </div>
+
+    <div id="progress-empty" style="display:none" class="empty-state">
+      <div class="empty-icon">📈</div>
+      <h2>No Progress Data Yet</h2>
+      <p>Complete your profile and start marking roadmap tasks as done to track your progress.</p>
+      <button class="btn btn-primary" onclick="navigate('profile')">Get Started →</button>
+    </div>
+  </section>
+
+  <!-- ── COACH PAGE ─────────────────────────────────────────────────────── -->
+  <section class="page" id="page-coach">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">💬 AI Learning Coach</h1>
+        <p class="page-subtitle">Your personal AI coach — ask anything about your learning journey</p>
+      </div>
+      <span id="coach-ai-badge"></span>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-message assistant-msg">
+          <div class="msg-avatar">🤖</div>
+          <div class="msg-bubble">
+            <p>👋 Hello! I'm your <strong>LearnMate AI Coach</strong>.</p>
+            <p>I'm here to help you on your learning journey. I can:</p>
+            <ul>
+              <li>📖 Explain concepts from your roadmap</li>
+              <li>🗺️ Suggest what to learn next</li>
+              <li>💪 Give you study strategies and motivation</li>
+              <li>💼 Provide career and interview guidance</li>
+              <li>⏰ Help you plan your study schedule</li>
+            </ul>
+            <p>What would you like to explore today?</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">What should I learn next?</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">I'm feeling overwhelmed</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">Give me a study schedule</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">Career advice for my goal</button>
+      </div>
+
+      <div class="chat-input-wrapper">
+        <textarea
+          id="chat-input"
+          placeholder="Ask your AI coach anything..."
+          rows="1"
+          onkeydown="handleChatKey(event)"
+          oninput="autoResizeTextarea(this)"
+        ></textarea>
+        <button class="chat-send-btn" id="chat-send-btn" onclick="sendMessage()">
+          <span>➤</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+══════════════════════════════════════════════════════════════ -->
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMobileSidebar()"></div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>

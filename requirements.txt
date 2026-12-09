@@ -1,0 +1,9 @@
+Flask==3.0.0
+Flask-CORS==4.0.0
+python-dotenv==1.0.0
+requests==2.31.0
+Werkzeug==3.0.1
+
+# Optional: IBM watsonx.ai SDK (required only for IBM Granite LIVE mode)
+# Install with: pip install ibm-watsonx-ai
+# ibm-watsonx-ai==0.2.6
